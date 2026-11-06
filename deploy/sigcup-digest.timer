@@ -1,0 +1,9 @@
+[Unit]
+Description=SIG Cup digest every 2 hours (at :13 past every odd hour CT)
+
+[Timer]
+OnCalendar=*-*-* 01/2:13:00 America/Chicago
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

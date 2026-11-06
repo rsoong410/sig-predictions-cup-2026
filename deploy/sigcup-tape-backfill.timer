@@ -1,0 +1,9 @@
+[Unit]
+Description=SIG Cup tape backfill every 10 minutes
+
+[Timer]
+OnCalendar=*-*-* *:02,12,22,32,42,52:00
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

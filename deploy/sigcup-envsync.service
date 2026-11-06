@@ -1,0 +1,13 @@
+[Unit]
+Description=SIG Cup owner settings from /etc/sigcup/env into the DB (SIGCUP_CHEAP_CAP_PCT; 10-02 add-on item 3)
+
+[Service]
+Type=oneshot
+User=sigcup
+WorkingDirectory=/opt/sigcup
+EnvironmentFile=-/etc/sigcup/env
+Environment=SIGCUP_CONFIG=/opt/sigcup/config.toml
+Environment=PYTHONUNBUFFERED=1
+MemoryMax=100M
+TimeoutStartSec=60
+ExecStart=/opt/sigcup/.venv/bin/python tools/env_sync.py

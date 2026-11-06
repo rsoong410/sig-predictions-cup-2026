@@ -1,0 +1,18 @@
+[Unit]
+Description=SIG Cup Kalshi poller (read-only; <= 1 req/s; 60 s cadence, 5 s in election-night mode)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sigcup
+WorkingDirectory=/opt/sigcup
+Environment=SIGCUP_CONFIG=/opt/sigcup/config.toml
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/etc/sigcup/env
+ExecStart=/opt/sigcup/.venv/bin/python -m sigcup kalshi poll
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target

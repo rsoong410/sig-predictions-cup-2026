@@ -1,0 +1,20 @@
+[Unit]
+Description=SIG Cup trade tape from REST while the realtime feed is paused (1m price history, trades of swept markets, memberCount; 10-02 add-on item 4)
+After=network-online.target
+
+[Service]
+Type=simple
+User=sigcup
+WorkingDirectory=/opt/sigcup
+EnvironmentFile=-/etc/sigcup/env
+Environment=SIGCUP_CONFIG=/opt/sigcup/config.toml
+Environment=PYTHONUNBUFFERED=1
+# reads only while all our reads stay under 80/min less a margin (50 while a 429 back-off holds); its own share caps it
+ExecStart=/opt/sigcup/.venv/bin/python tools/tape_rest.py
+Restart=on-failure
+RestartSec=60
+MemoryMax=300M
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

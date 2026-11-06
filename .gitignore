@@ -1,0 +1,41 @@
+# Secrets and local config (never commit)
+config.toml
+*.pem
+*.key
+secrets/
+.env
+
+# Runtime state
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.log
+data/raw/
+data/backups/
+logs/
+STOP
+
+# Local copies of upstream docs (refetch with tools/fetch_sources.py)
+docs/sources/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Editor / tool state
+.claude/
+.vscode/
+.idea/
+
+# overnight research logs
+data/*.jsonl
+
+# Platform and market data never go in this repository: the market map, research inputs, recorded captures
+data/
+tests/fixtures/

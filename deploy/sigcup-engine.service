@@ -1,0 +1,20 @@
+[Unit]
+Description=SIG Cup strategy engine (PAPER unless trading.live = true AND SIGCUP_ENGINE_FLAGS=--live)
+After=network-online.target sigcup-kalshi.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sigcup
+WorkingDirectory=/opt/sigcup
+Environment=SIGCUP_CONFIG=/opt/sigcup/config.toml
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/etc/sigcup/env
+# Live trading needs BOTH trading.live = true in config.toml AND SIGCUP_ENGINE_FLAGS=--live in
+# /etc/sigcup/env: setting LIVE for a manual trade must never start an automated live engine.
+ExecStart=/opt/sigcup/.venv/bin/python -m sigcup run $SIGCUP_ENGINE_FLAGS
+Restart=always
+RestartSec=20
+
+[Install]
+WantedBy=multi-user.target

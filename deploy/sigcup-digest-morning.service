@@ -1,0 +1,15 @@
+[Unit]
+Description=SIG Cup morning digest (the night: last 14 h) into /opt/sigcup/data/reports
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=sigcup
+WorkingDirectory=/opt/sigcup
+Environment=SIGCUP_CONFIG=/opt/sigcup/config.toml
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/etc/sigcup/env
+ExecStart=/opt/sigcup/.venv/bin/python -m sigcup digest --hours 14 --save /opt/sigcup/data/reports
+# The night's sweepers (tools/sweepers.py), appended to the same morning report (latest.txt) and kept on their own
+# as morning_extra.txt.
+ExecStartPost=/bin/sh -c '/opt/sigcup/.venv/bin/python tools/sweepers.py --hours 14 --leaderboard > /opt/sigcup/data/reports/morning_extra.txt 2>&1; cat /opt/sigcup/data/reports/morning_extra.txt >> /opt/sigcup/data/reports/latest.txt'

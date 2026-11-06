@@ -1,0 +1,9 @@
+[Unit]
+Description=SIG Cup: sync owner settings as soon as /etc/sigcup/env changes
+
+[Path]
+PathModified=/etc/sigcup/env
+Unit=sigcup-envsync.service
+
+[Install]
+WantedBy=paths.target

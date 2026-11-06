@@ -1,0 +1,18 @@
+[Unit]
+Description=SIG Cup results process, SHADOW: official state pages, allowed AP-call pages and our projection at 99.5%% to a shadow log; no order code (10-04 morning item 6)
+After=network-online.target
+
+[Service]
+Type=simple
+User=sigcup
+WorkingDirectory=/opt/sigcup
+Environment=PYTHONUNBUFFERED=1
+# no EnvironmentFile: this process needs no key and loads no tournament client; it reads the engine database read-only
+ExecStart=/opt/sigcup/.venv/bin/python -m sigcup.results.run
+Restart=on-failure
+RestartSec=60
+MemoryMax=300M
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

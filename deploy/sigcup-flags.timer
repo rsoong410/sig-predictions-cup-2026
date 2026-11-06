@@ -1,0 +1,10 @@
+[Unit]
+Description=SIG Cup flags pass every 2 minutes (your 10-01 17:50 F13)
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=2min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,14 @@
+[Unit]
+Description=SIG Cup tape backfill from REST while the realtime feed is paused (item 9; <= half the read limit in total)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=sigcup
+WorkingDirectory=/opt/sigcup
+Environment=SIGCUP_CONFIG=/opt/sigcup/config.toml
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/etc/sigcup/env
+MemoryMax=200M
+TimeoutStartSec=600
+ExecStart=/opt/sigcup/.venv/bin/python tools/tape_backfill.py --max-reads 30

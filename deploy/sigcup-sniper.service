@@ -1,0 +1,24 @@
+[Unit]
+Description=SIG Cup realtime sniper (PAPER unless trading.live, [sniper] live AND SIGCUP_SNIPER_FLAGS=--live)
+After=network-online.target sigcup-kalshi.service
+Wants=network-online.target
+# A refused --live (config not ready) exits at once: stop retrying after 20 starts in 10 minutes
+StartLimitIntervalSec=600
+StartLimitBurst=20
+
+[Service]
+Type=simple
+User=sigcup
+WorkingDirectory=/opt/sigcup
+Environment=SIGCUP_CONFIG=/opt/sigcup/config.toml
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/etc/sigcup/env
+# Live takes need ALL of: trading.live = true, [sniper] live = true and [taker] engine_enabled = false in
+# config.toml (then restart sigcup-engine too, so its loop stops taking), the engine's write share lowered to 14,
+# AND SIGCUP_SNIPER_FLAGS=--live in /etc/sigcup/env. Without the flag it runs in paper.
+ExecStart=/opt/sigcup/.venv/bin/python -m sigcup sniper $SIGCUP_SNIPER_FLAGS
+Restart=always
+RestartSec=20
+
+[Install]
+WantedBy=multi-user.target

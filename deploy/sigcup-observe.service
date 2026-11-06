@@ -1,0 +1,21 @@
+[Unit]
+Description=SIG Cup observe recorder (tournament books every 30 s, leaderboard every 5 min)
+After=network-online.target
+Wants=network-online.target
+# 429 penalties are 60 s; do not hammer on crash loops
+StartLimitIntervalSec=600
+StartLimitBurst=20
+
+[Service]
+Type=simple
+User=sigcup
+WorkingDirectory=/opt/sigcup
+Environment=SIGCUP_CONFIG=/opt/sigcup/config.toml
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/etc/sigcup/env
+ExecStart=/opt/sigcup/.venv/bin/python -m sigcup observe
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target

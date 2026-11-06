@@ -1,0 +1,12 @@
+[Unit]
+Description=SIG Cup digest: live report (multiplier, fills by ladder level, rejects, 429s) into /opt/sigcup/data/reports
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=sigcup
+WorkingDirectory=/opt/sigcup
+Environment=SIGCUP_CONFIG=/opt/sigcup/config.toml
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/etc/sigcup/env
+ExecStart=/opt/sigcup/.venv/bin/python -m sigcup digest --hours 2 --save /opt/sigcup/data/reports

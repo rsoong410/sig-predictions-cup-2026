@@ -1,0 +1,151 @@
+# SIG Predictions Cup toolkit - configuration template.
+# Copy to config.toml (gitignored):   python -m sigcup init
+# Units: prices are probabilities (0..1). "pts" = points = 0.01 (s_pts = 3 means 0.03).
+
+[general]
+host_role = "laptop"            # "laptop": processes exit during [schedule].blackout. Use "vps" on the server.
+db_path = "data/sigcup.db"      # all state, quotes, books, intents, paper ledger
+raw_db_path = "data/raw.db"     # every raw API response (zlib-compressed)
+raw_retention_days = 14
+display_tz = "America/Chicago"
+log_level = "INFO"
+
+[schedule]
+# Nothing runs on the laptop inside these windows (processes exit 5 minutes before the start).
+blackout = [["2026-10-02T02:10:00-05:00", "2026-10-02T10:00:00-05:00"]]
+
+[tournament]
+base_url = "https://sig.thesuper.market/api/v1"
+api_key = ""                    # paste the key here, OR use api_key_file, OR env SIGCUP_API_KEY
+api_key_file = ""               # e.g. "secrets/tsm_key.txt" (gitignored)
+tournament_slug = "midterm-elections"
+# The tournament's id (a UUID) from the platform: `python -m sigcup tournaments` lists the tournaments your key can
+# see, slug and id; `python -m sigcup check` compares this value with the API's and flags a mismatch.
+tournament_id = "00000000-0000-0000-0000-000000000000"   # placeholder: replace with your tournament's id
+public_base_url = "https://sig.thesuper.market"
+timeout_s = 15.0
+max_retries = 4
+
+[tournament.ratelimit]
+# Server limit per key: 100 reads + 30 writes per minute (429 = 60 s penalty).
+# Per-process shares (must sum below the server limit) plus a key-wide ceiling.
+# The sniper's write share counts only once [sniper] live = true. Going live with it: engine = 14 here
+# (engine 14 + tui 6 + sniper 6 = 26, under the key-wide 27); every command refuses 20 + 6 + 6 then.
+reads_per_min = { observe = 30, engine = 35, tui = 7, tools = 10, realtime = 8, sniper = 6 }
+writes_per_min = { engine = 20, tui = 6, sniper = 6 }
+global_reads_per_min = 90.0
+global_writes_per_min = 27.0
+burst = 2.0
+
+[kalshi]                        # READ-ONLY. Public market data needs no key.
+base_url = "https://api.elections.kalshi.com/trade-api/v2"
+key_id = ""                     # optional read-only key id
+private_key_path = ""           # optional RSA key file for that key (used only to sign GETs)
+requests_per_second = 1.0       # hard ceiling 1.0 is enforced in code, shared by all processes
+poll_interval_s = 60.0
+election_night_poll_interval_s = 5.0
+batch_size = 100                # tickers per GET /markets request
+timeout_s = 15.0
+discovery_max_pages = 120
+
+[trading]
+live = false                    # MASTER SWITCH. false = paper: compute + log every decision, send nothing.
+mode = "normal"                 # "normal" | "election_night"
+loop_interval_s = 10.0
+positions_refresh_s = 30.0
+orders_refresh_s = 30.0
+fresh_order_grace_s = 30.0      # GET /orders may lag placements (reporting projection): fresh orders still count
+starting_bankroll = 100000.0
+manual_order_ttl_s = 120.0      # TUI tickets expire if not filled (no forgotten resting orders)
+
+[fv]
+mapping_file = "data/mapping.csv"
+overrides_file = "data/fv_overrides.csv"
+min_mapping_confidence = 0.7    # rows below this are ignored until you confirm them (set confidence to 1)
+low_conf_spread_pts = 10.0      # Kalshi spread above this -> low confidence
+stale_after_s = 600.0           # Kalshi quote older than this -> no quoting; taker threshold widens
+
+[maker]
+enabled = true
+s_pts = 3.0                     # half-width of our quotes around FV
+spread_widen_mult = 1.0         # + this x Kalshi half-spread
+low_conf_widen_pts = 2.0        # + this when FV is low-confidence
+skew_max_pts = 2.0              # inventory skew at a full per-market cap
+requote_fv_move_pts = 1.0       # re-quote when FV moved more than this since the quote went out
+touch_aware = true              # quote 1 tick inside a competing touch that is further from FV
+near_touch_ticks = 2            # re-quote when the target price moved more than this many ticks
+quote_ttl_s = 900.0             # expirationDate on every quote (dead-man's switch)
+sig_tight_spread_pts = 3.0      # "tight" two-sided market ...
+sig_min_size = 500.0            # ... with at least this size on both sides = SIG: take only, never make
+min_edge_pts = 1.0
+min_quote_notional = 25.0
+max_total_pct = 50.0            # all resting quotes together <= this % of bankroll
+
+[taker]
+enabled = true
+t_pts = 4.0                     # take offers below FV - t, bids above FV + t
+stale_extra_pts = 4.0           # stale FV: t + this
+low_conf_extra_pts = 2.0        # low-confidence FV: t + this
+max_depth_levels = 3            # never sweep more than this many price levels
+ioc_ttl_s = 10.0                # take orders expire after this (emulated IOC)
+engine_enabled = true           # false: the engine's loop takes nothing, the realtime sniper does (both would
+                                # hit the same books). Election night ignores it unless [sniper] election_night = true.
+
+[sniper]                        # realtime taker: `python -m sigcup sniper` (sigcup/sniper.py). Same t, FV band,
+                                # depth and caps as [taker] / [risk]; reacts to pushed books within ~1 s.
+enabled = true                  # false: the process idles (heartbeat only)
+live = false                    # PAPER unless this AND trading.live are true AND it runs with --live
+                                # (live also needs [taker] engine_enabled = false and engine = 14 write share)
+election_night = false          # off in election-night mode unless true
+cooldown_s = 20.0               # after a take, that exchange is left alone this long or until positions are re-read
+fv_refresh_s = 10.0             # FVs from the poller's Kalshi quotes, and a re-check of every held book
+account_refresh_s = 15.0        # positions + open orders (live: ~3 reads each time from the sniper's read share)
+max_takes_per_min = 6
+
+[pairs]
+enabled = true
+m_pts = 2.0                     # buy all YES when offers sum < 1 - m; sell all when bids sum > 1 + m
+allow_buy_all_nonexhaustive = false
+ioc_ttl_s = 10.0
+max_sets_per_race = 100000
+min_leg_edge_pts = -1.0          # skip a pair if any leg alone would be worse than this vs FV (legs fill separately)
+
+[election_night]
+t_pts = 1.5
+size_cap_pct = 15.0
+max_orders_per_min = 20
+kalshi_poll_s = 5.0
+called_hi = 0.95                # Kalshi mid crossing this (or called_lo) for 2 polls = race called
+called_lo = 0.05
+called_confirm_polls = 2
+snap_hi = 0.99                  # markets already outside the band count once they reach this
+snap_lo = 0.01
+called_fv_hi = 0.99
+called_fv_lo = 0.01
+sweep_limit_hi = 0.97           # after a YES call, buy every offer up to this
+sweep_limit_lo = 0.03           # after a NO call, sell into every bid down to this
+loop_interval_s = 5.0           # engine loop on election night
+tops_max_age_s = 5.0            # engine refreshes top of book itself when older than this
+observe_depth_reads = 0         # observer leaves the read budget to the engine that night
+# Election night read shares (edit [tournament.ratelimit]): observe 10, engine 65, tui 5, tools 5, realtime 5
+
+[risk]
+market_cap_pct = 5.0            # max capital at risk per market (% of bankroll)
+kelly_fraction = 0.25           # quarter Kelly
+max_daily_loss_pct = 5.0        # of start-of-day bankroll; breach pauses the bot until `sigcup resume` or tomorrow
+max_order_qty = 50000
+min_order_qty = 1
+stop_file = "STOP"              # kill switch: a file with this name in the project root halts order activity
+cancel_all_on_stop = true
+day_boundary_tz = "America/Chicago"
+max_total_exposure_pct = 100.0  # positions + resting orders across all markets
+
+[observe]
+start_at = "2026-10-01T11:00:00-05:00"
+book_interval_s = 30.0
+leaderboard_interval_s = 300.0
+portfolio_interval_s = 300.0
+market_refresh_s = 1800.0
+depth = 20
+depth_reads_per_cycle = 10           # + 3 bulk tops per 30 s cycle ~= 26 reads/min (observe share 30)
+leaderboard_pages = 1

@@ -1,0 +1,9 @@
+[Unit]
+Description=SIG Cup morning digest at 07:28 CT
+
+[Timer]
+OnCalendar=*-*-* 07:28:00 America/Chicago
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

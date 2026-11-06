@@ -1,0 +1,12 @@
+[Unit]
+Description=SIG Cup flags pass (orphans, duplicates, 429s, unfunded closures, missed giant sweeps) into table flags
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=sigcup
+WorkingDirectory=/opt/sigcup
+Environment=SIGCUP_CONFIG=/opt/sigcup/config.toml
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/etc/sigcup/env
+ExecStart=/opt/sigcup/.venv/bin/python tools/flags.py

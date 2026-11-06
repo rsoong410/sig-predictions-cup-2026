@@ -1,0 +1,9 @@
+[Unit]
+Description=SIG Cup: sync owner settings every minute (backup to the path unit)
+
+[Timer]
+OnCalendar=*-*-* *:*:15
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

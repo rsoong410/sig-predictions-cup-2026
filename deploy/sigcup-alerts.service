@@ -1,0 +1,13 @@
+[Unit]
+Description=SIG Cup phone alerts (halts, breaker trips, services down 5+ min, free cash at zero 2+ h, 07:30 heartbeat)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=sigcup
+WorkingDirectory=/opt/sigcup
+EnvironmentFile=-/etc/sigcup/env
+Environment=PYTHONUNBUFFERED=1
+MemoryMax=100M
+TimeoutStartSec=60
+ExecStart=/opt/sigcup/.venv/bin/python tools/alerts.py

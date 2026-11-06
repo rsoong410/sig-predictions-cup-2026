@@ -1,0 +1,8 @@
+httpx>=0.27
+prompt_toolkit>=3.0.40
+tzdata>=2024.1
+websockets>=12
+pytest>=8
+# signs Kalshi reads when a Kalshi API key is set (public market data needs none);
+# the same as pyproject.toml's kalshi-auth extra
+cryptography>=42

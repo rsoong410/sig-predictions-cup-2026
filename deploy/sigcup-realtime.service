@@ -1,0 +1,20 @@
+[Unit]
+Description=SIG Cup realtime feed (pushed books -> shared book cache, pushed trades -> tape); validated 10-01
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=600
+StartLimitBurst=20
+
+[Service]
+Type=simple
+User=sigcup
+WorkingDirectory=/opt/sigcup
+Environment=SIGCUP_CONFIG=/opt/sigcup/config.toml
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/etc/sigcup/env
+ExecStart=/opt/sigcup/.venv/bin/python -m sigcup realtime
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target
