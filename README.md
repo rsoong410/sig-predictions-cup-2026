@@ -6,8 +6,8 @@ The system priced every market against a real-money reference market, traded thr
 hard risk limits, and ran election night and the close on its own.
 
 **Result:** the liquidity-provision strategy was the account's profit center and the system ran the final night and
-the close without manual intervention; it finished [rank] of ~1,800 (final settlement pending), short of its top-20
-target because of one oversized early long-shot position.
+the close without manual intervention. It finished 37th of ~1,800, up 106.0k SUSQies on a 100k start over 14,995
+trades, short of its top-20 target because of one oversized early long-shot position.
 
 Python 3.11+, SQLite (WAL, shared by several processes), httpx, websockets, systemd on a small Linux VPS.
 
